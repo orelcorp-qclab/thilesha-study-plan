@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nethmi's A/L 2027 Study Garden 🌷</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Noto+Sans+Sinhala:wght@400;600&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--pink:#ffd1e3;--lav:#e3d5ff;--blue:#d3ebff;--mint:#cdf5e0;--cream:#fff8ee;--peach:#ffdcc6;--ink:#5a4a6b;--accent:#e58bb5;--done:#8fdcb0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Quicksand,'Noto Sans Sinhala',sans-serif;color:var(--ink);background:linear-gradient(135deg,var(--cream),#fdeefa 50%,#eaf4ff);min-height:100vh}
+h1,h2,h3{font-family:'Baloo 2',cursive;margin:0}
+.hidden{display:none!important}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:12px 18px;background:#fff9;backdrop-filter:blur(8px);position:sticky;top:0;z-index:5}
+header h1{font-size:1.3rem}
+.pill{padding:6px 12px;border-radius:99px;background:var(--mint);font-size:.8rem;font-weight:700}
+.pill.err{background:#ffc9c9}.pill.busy{background:var(--peach)}
+button{font:inherit;font-weight:700;color:var(--ink);border:0;border-radius:99px;padding:10px 18px;background:var(--lav);cursor:pointer;min-height:44px;transition:transform .15s}
+button:hover{transform:translateY(-2px)}button:active{transform:scale(.96)}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px 14px}
+nav button{white-space:nowrap;background:#fff}nav button.on{background:var(--pink);box-shadow:0 4px 12px #e58bb555}
+main{max-width:1100px;margin:auto;padding:6px 14px 60px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:#fff;border-radius:26px;padding:18px;box-shadow:0 8px 24px #b79ad533;position:relative}
+.hero{background:linear-gradient(120deg,var(--pink),var(--lav) 60%,var(--blue));text-align:center;padding:26px 18px;margin-bottom:16px}
+.hero h2{font-size:clamp(1.5rem,4vw,2.3rem)}
+.cd{display:flex;justify-content:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+.cd div{background:#fffc;border-radius:22px;padding:10px 20px;min-width:92px}
+.cd b{display:block;font-family:'Baloo 2';font-size:2.4rem;line-height:1}
+.chartbox{position:relative;max-width:190px;margin:8px auto}
+.big{font-family:'Baloo 2';font-size:2rem}
+.bar{height:14px;border-radius:99px;background:#f1e9f8;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#b79ae8);border-radius:99px;transition:width .5s}
+.msg{text-align:center;font-family:'Baloo 2';font-size:1.25rem;margin:16px 0;min-height:1.6em}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.tools input,.tools select,.auth input{font:inherit;padding:11px 16px;border-radius:99px;border:2px solid var(--lav);background:#fff;min-width:0;flex:1}
+.lesson{display:flex;align-items:center;gap:14px;padding:14px;margin:8px 0;border-radius:20px;background:var(--cream);cursor:pointer;transition:.2s;min-height:60px}
+.lesson:hover{background:var(--blue)}
+.lesson.done{background:var(--mint)}.lesson.done .si{text-decoration:line-through;opacity:.7}
+.lesson input{width:28px;height:28px;accent-color:#5cc98c;flex:none}
+.si{font-weight:600;font-size:1.05rem}.en{font-size:.85rem;opacity:.75}
+.lesson .ok{margin-left:auto;font-size:1.3rem}
+.paper{margin:10px 0}.paper h3{font-size:1.1rem}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
+.row span.l{width:56px;font-weight:700}
+.dot{width:38px;height:38px;border-radius:50%;border:3px solid var(--lav);background:#fff;padding:0;min-height:0}
+.dot.on{background:var(--done);border-color:var(--done)}
+.cnt{font-weight:700;min-width:36px}
+.undo{padding:6px 12px;min-height:36px;background:var(--peach)}
+.badge{background:var(--pink);padding:4px 12px;border-radius:99px;font-size:.85rem;font-weight:700}
+.auth{max-width:380px;margin:12vh auto;text-align:center}
+.auth input{display:block;width:100%;margin:10px 0}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 22px;border-radius:99px;z-index:9;transition:opacity .3s}
+.deco{position:fixed;font-size:2rem;opacity:.35;pointer-events:none;animation:fl 6s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-14px) rotate(8deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<span class="deco" style="top:90px;left:2%">🌸</span><span class="deco" style="top:55%;right:2%;animation-delay:2s">⭐</span><span class="deco" style="bottom:8%;left:6%;animation-delay:1s">📚</span>
+
+<!-- LOGIN -->
+<div id="auth" class="auth card hidden">
+  <h1>🌷 Study Garden</h1><p>Nethmi's A/L 2027 journey</p>
+  <input id="em" type="email" placeholder="Email" autocomplete="email">
+  <input id="pw" type="password" placeholder="Password (min 6 characters)" autocomplete="current-password">
+  <button id="login">Log in</button> <button id="reg" style="background:var(--pink)">Register</button>
+  <p id="aerr" style="color:#c0436f;font-weight:700"></p>
+</div>
+<div id="load" class="msg">Growing your garden… 🌱</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <header><h1>🌷 Nethmi's Study Garden</h1><div><span id="sync" class="pill">☁️ Synced</span> <button id="out">Log out</button></div></header>
+  <nav id="nav"></nav>
+  <main id="view"></main>
+</div>
+<div id="toast" class="toast hidden"></div>
+
+<script type="module">
+/* ============================================================
+   1. FIREBASE CONFIG  ← PASTE YOUR OWN CONFIG BELOW
+   Firebase Console → Project settings → Your apps → Web app → Config
+   ============================================================ */
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAxINy9uh4L9K6_j0wyAsRd4_P29UyfzwI",
+  authDomain: "thilesha-study-plan.firebaseapp.com",
+  projectId: "thilesha-study-plan",
+  storageBucket: "thilesha-study-plan.firebasestorage.app",
+  messagingSenderId: "851257413990",
+  appId: "1:851257413990:web:f421cd55a78badf01478a7"
+};
+/* Firestore rules (Console → Firestore → Rules):
+   rules_version = '2';
+   service cloud.firestore { match /databases/{db}/documents {
+     match /users/{uid}/{document=**} { allow read, write: if request.auth != null && request.auth.uid == uid; }
+   }}
+*/
+const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
+
+/* ============================================================
+   2. DATA — exact lesson names (no numbering shown)
+   ============================================================ */
+const SUBJECTS = {
+ a:{name:"Agri Science",icon:"🌱",groups:[{n:"",items:[
+  ["ශ්‍රී ලංකාවේ කෘෂි සංවර්ධනය","Agricultural Development in Sri Lanka"],
+  ["බෝග වගාවට දේශගුණයේ බලපෑම","Effect of Climate on Crop Cultivation"],
+  ["බෝග වගාවට පාංශු පරිසරයේ බලපෑම","Effect of the Soil Environment on Crop Cultivation"],
+  ["ශාක පෝෂණය","Plant Nutrition"],["බීම සැකසීම","Preparation of Beverages"],
+  ["ජල සම්පාදනය සහ ජල වහනය","Irrigation and Drainage"],["ශාක ප්‍රචාරණය","Plant Propagation"],
+  ["ශාක අභිජනනය","Plant Breeding"],["බෝග වගාවේ දී පරිසර තත්ත්ව පාලනය","Environmental Control in Crop Cultivation"],
+  ["ශාක කායික විද්‍යාව","Plant Physiology"],["පළිබෝධ කළමනාකරණය","Pest Management"],
+  ["පසු අස්වනු තාක්ෂණය","Post-Harvest Technology"],["ගෙවතු වගාව හා වී ගොවිතැන","Home Gardening and Paddy Farming"],
+  ["සත්ත්ව පාලනය","Animal Husbandry"],["ආහාර හා පෝෂණය","Food and Nutrition"],
+  ["පරිසර හිතකාමී කෘෂිකර්මය","Environmentally Friendly Agriculture"],["කෘෂි ආර්ථික විද්‍යාව","Agricultural Economics"]]}]},
+ b:{name:"Bio System Technology",icon:"🧬",groups:[{n:"",items:[
+  ["කාලගුණය","Weather"],["පස","Soil"],["බිම් මැනුම","Land Surveying"],["ජල ප්‍රභව","Water Sources"],
+  ["ජලයේ ගුණාත්මක භාවය","Water Quality"],["ගුණාත්මක පැල නිශ්පාදනය","Quality Plant Production"],
+  ["ජලජ ජීවී වගාව","Aquaculture"],["සත්ත්ව නිෂ්පාදනය","Animal Production"],
+  ["ගුණාත්මක ආහාර නිශ්පාදනය","Quality Food Production"],["පසු අස්වනු තාක්ෂණය","Post-Harvest Technology"],
+  ["පාලිත තත්ත්ව යටතේ බෝග වගාව","Crop Cultivation under Controlled Conditions"],["යාන්ත්‍රීකරණය","Mechanization"],
+  ["දැව හා දැව නොවන නිශ්පාදන","Timber and Non-Timber Products"],["වැවිලිබෝග හා සුළු අපනයන බෝග","Plantation Crops and Minor Export Crops"],
+  ["ස්වයංක්‍රීකරණය","Automation"],["වෘත්තීය සෞඛ්‍ය හා ආරක්ෂාව","Occupational Health and Safety"],
+  ["භූමි අලංකරණය","Landscaping"],["තිරසාර සංවර්ධනය","Sustainable Development"],["ව්‍යවසායකත්වය","Entrepreneurship"]]}]},
+ s:{name:"Science for Technology",icon:"🔬",groups:[
+  {n:"Biology",items:[["සෛලය","The Cell"],["පටක රෝපණය","Tissue Culture"],["වනාන්තර","Forests"],["ශාක වර්ධනය","Plant Growth"],["පෘෂ්ඨවංශීන් හා අපෘෂ්ඨවංශීන්","Vertebrates and Invertebrates"],["ක්ෂුද්‍රජීව විද්‍යාව","Microbiology"]]},
+  {n:"Chemistry",items:[["තාප රසායනය","Thermochemistry"],["චාලක රසායනය","Chemical Kinetics"],["ජෛවානු","Microorganisms / Biological Agents"],["බහුඅවයවික","Polymers"],["කර්මාන්ත රසායනය","Industrial Chemistry"],["ස්වභාව නිෂ්පාදන","Natural Products"],["තාක්ෂණික දියුණුව හා පරිසරය","Technological Advancement and the Environment"]]},
+  {n:"Physics",items:[["මිනුම් උපකරණ","Measuring Instruments"],["බලය හා බලඝූර්ණය","Force and Moment of Force"],["යාන්ත්‍රික ශක්තිය","Mechanical Energy"],["තරලය","Fluids"],["භ්‍රමණ චලිතය","Rotational Motion"],["තාප භෞතිකය","Thermal Physics"],["විද්‍යුතය හා චුම්භකත්වය","Electricity and Magnetism"],["ප්‍රත්‍යස්ථතාවය","Elasticity"]]},
+  {n:"Maths",items:[["වර්ගඵලය හා පරිමාව","Area and Volume"],["ත්‍රිකෝණමිතිය","Trigonometry"],["පයිතගරස් සම්බන්ධය","Pythagoras' Relationship"],["බණ්ඩාංක ජ්‍යාමිතිය","Coordinate Geometry"],["සංඛ්‍යානය","Statistics"]]}]}
+};
+const YEARS=[2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026], REPS=5, EXAM=new Date("2027-08-01T00:00:00+05:30");
+const MSGS=["Little progress every day adds up. 🌸","Your future is created by what you do today. ⭐","Keep going, Nethmi! 💗","One step closer to your dream! 🌷"];
+// Lesson id = subject + group index + item index (internal only, never displayed)
+const lid=(k,g,i)=>`${k}${g}_${i}`;
+const lessonsOf=k=>SUBJECTS[k].groups.flatMap((g,gi)=>g.items.map((_,i)=>lid(k,gi,i)));
+const PAPER_MAX=Object.keys(SUBJECTS).length*YEARS.length*2*REPS; // 330
+
+/* ============================================================
+   3. STATE + FIREBASE SYNC
+   ============================================================ */
+let user=null, S={lessons:{},papers:{}}, tab="dash", sub=0, q="", flt="all", charts={}, saveT;
+const $=id=>document.getElementById(id);
+const setSync=(t,c="")=>{$("sync").textContent=t;$("sync").className="pill "+c};
+const toast=t=>{const e=$("toast");e.textContent=t;e.classList.remove("hidden");e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add("hidden"),2200)};
+const ref=()=>doc(db,"users",user.uid,"data","progress");
+
+function save(){
+  setSync("⏳ Saving…","busy");clearTimeout(saveT);
+  saveT=setTimeout(async()=>{
+    try{await setDoc(ref(),S);setSync("☁️ Saved","")}
+    catch(e){setSync("⚠️ Not saved","err");toast("Couldn't save. Check your internet or Firestore rules.")}
+  },500);
+}
+async function loadData(){
+  try{const s=await getDoc(ref());if(s.exists()){S={lessons:s.data().lessons||{},papers:s.data().papers||{}}}setSync("☁️ Synced","")}
+  catch(e){setSync("⚠️ Load failed","err");toast("Couldn't load your progress. Please refresh.")}
+}
+
+/* ============================================================
+   4. CALCULATIONS
+   ============================================================ */
+const subjStat=k=>{const ids=lessonsOf(k),d=ids.filter(i=>S.lessons[i]).length;return{t:ids.length,d,p:Math.round(d/ids.length*100)}};
+const groupStat=(k,g)=>{const n=SUBJECTS[k].groups[g].items.length,d=[...Array(n).keys()].filter(i=>S.lessons[lid(k,g,i)]).length;return{t:n,d,p:Math.round(d/n*100)}};
+const pKey=(k,y,p)=>`${k}_${y}_${p}`, pGet=(k,y,p)=>S.papers[pKey(k,y,p)]||0;
+const pSub=k=>YEARS.reduce((a,y)=>a+pGet(k,y,1)+pGet(k,y,2),0);
+
+/* ============================================================
+   5. VIEWS
+   ============================================================ */
+const TABS=[["dash","🏡 Dashboard"],["a","🌱 Agri Science"],["b","🧬 BST"],["s","🔬 SFT"],["pp","📝 Past Papers"]];
+function drawNav(){$("nav").innerHTML=TABS.map(([k,l])=>`<button class="${k===tab?"on":""}" data-t="${k}">${l}</button>`).join("");
+  $("nav").querySelectorAll("button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;sub=0;q="";flt="all";render()})}
+
+function render(){drawNav();Object.values(charts).forEach(c=>c.destroy());charts={};
+  const v=$("view");
+  if(tab==="dash")dash(v);else if(tab==="pp")papers(v);else lessons(v,tab);}
+
+function dash(v){
+  const ks=Object.keys(SUBJECTS),st=ks.map(subjStat),T=st.reduce((a,x)=>a+x.t,0),D=st.reduce((a,x)=>a+x.d,0);
+  const pd=ks.reduce((a,k)=>a+pSub(k),0),pp=Math.round(pd/PAPER_MAX*100),op=Math.round(D/T*100);
+  v.innerHTML=`<div class="card hero"><div style="font-size:2rem">🌸⭐📚⭐🌸</div><h2>Nethmi Thilesha</h2>
+   <p style="margin:4px 0"><b>G.C.E. Advanced Level 2027</b> · Bio Systems Technology · Exam: 1 August 2027</p>
+   <div class="cd"><div><b id="cd-d">0</b>days</div><div><b id="cd-h">0</b>hours</div><div><b id="cd-m">0</b>minutes</div></div></div>
+   <div class="msg" id="msg">${MSGS[0]}</div>
+   <div class="grid">${ks.map((k,i)=>`<div class="card" style="text-align:center"><h3>${SUBJECTS[k].icon} ${SUBJECTS[k].name}</h3>
+     <div class="chartbox"><canvas id="ch${k}"></canvas></div><div>${st[i].d} / ${st[i].t} lessons</div></div>`).join("")}</div>
+   <div class="grid" style="margin-top:16px">
+    <div class="card" style="background:var(--blue)"><h3>🍀 Overall lessons</h3><div class="big">${op}%</div><div class="bar"><i style="width:${op}%"></i></div>
+     Total ${T} · Completed ${D} · Remaining ${T-D}</div>
+    <div class="card" style="background:var(--peach)"><h3>📝 Past papers</h3><div class="big">${pp}%</div><div class="bar"><i style="width:${pp}%"></i></div>
+     ${pd} / ${PAPER_MAX} part-completions<br>${ks.map(k=>`${SUBJECTS[k].icon} ${pSub(k)}/${YEARS.length*2*REPS}`).join(" · ")}</div>
+   </div>
+   <p style="text-align:center;margin-top:24px"><button id="reset" style="background:#ffd6d6">Reset all progress</button></p>`;
+  const center={id:"c",afterDraw(c){const{ctx,chartArea:a}=c;ctx.save();ctx.font="700 26px Baloo 2";ctx.fillStyle="#5a4a6b";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText(c.config.options.pct+"%",(a.left+a.right)/2,(a.top+a.bottom)/2);ctx.restore()}};
+  const cols=["#ffb3d1","#b9a2f0","#8fdcb0"];
+  ks.forEach((k,i)=>charts[k]=new Chart($("ch"+k),{type:"doughnut",data:{datasets:[{data:[st[i].d,st[i].t-st[i].d],backgroundColor:[cols[i],"#f1e9f8"],borderWidth:0}]},
+    options:{pct:st[i].p,cutout:"70%",plugins:{legend:{display:false},tooltip:{enabled:false}}},plugins:[center]}));
+  $("reset").onclick=()=>{if(confirm("Reset ALL lessons and past-paper progress? This cannot be undone.")){S={lessons:{},papers:{}};save();render();toast("Progress reset 🌱")}};
+  tick();
+}
+function tick(){const e=$("cd-d");if(!e)return;let ms=Math.max(0,EXAM-new Date());
+  e.textContent=Math.floor(ms/864e5);$("cd-h").textContent=Math.floor(ms/36e5)%24;$("cd-m").textContent=Math.floor(ms/6e4)%60}
+setInterval(tick,1000);
+let mi=0;setInterval(()=>{const m=$("msg");if(m)m.textContent=MSGS[++mi%MSGS.length]},5000);
+
+function lessons(v,k){
+  const S0=SUBJECTS[k],gs=S0.groups,multi=gs.length>1,g=Math.min(sub,gs.length-1),stat=subjStat(k),gst=groupStat(k,g);
+  const shown=gs[g].items.map((it,i)=>({it,i,id:lid(k,g,i)})).filter(o=>{
+    const t=(o.it[0]+" "+o.it[1]).toLowerCase();return(!q||t.includes(q.toLowerCase()))&&(flt==="all"||(flt==="done")===!!S.lessons[o.id])});
+  v.innerHTML=`<div class="card"><h2>${S0.icon} ${S0.name}</h2>
+   <div class="bar"><i style="width:${stat.p}%"></i></div><b>${stat.p}%</b> · ${stat.d} of ${stat.t} lessons done
+   ${multi?`<div class="tools">${gs.map((x,i)=>`<button data-g="${i}" style="background:${i===g?"var(--pink)":"#fff"}">${x.n} ${groupStat(k,i).p}%</button>`).join("")}</div>
+    <p><b>${gs[g].n}</b>: ${gst.d}/${gst.t} lessons · ${gst.p}%</p>`:""}
+   <div class="tools"><input id="q" placeholder="🔍 Search lessons…" value="${q.replace(/"/g,"&quot;")}">
+    <select id="f"><option value="all">All lessons</option><option value="done">Completed</option><option value="todo">Incomplete</option></select></div>
+   <div id="ls">${shown.map(o=>`<label class="lesson ${S.lessons[o.id]?"done":""}"><input type="checkbox" data-id="${o.id}" ${S.lessons[o.id]?"checked":""}>
+     <div><div class="si">${o.it[0]}</div><div class="en">${o.it[1]}</div></div><span class="ok">${S.lessons[o.id]?"🌸":""}</span></label>`).join("")||"<p>No lessons found 🌼</p>"}</div></div>`;
+  $("f").value=flt;
+  v.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{sub=+b.dataset.g;q="";flt="all";render()});
+  $("q").oninput=e=>{q=e.target.value;const p=e.target.selectionStart;lessons(v,k);$("q").focus();$("q").setSelectionRange(p,p)};
+  $("f").onchange=e=>{flt=e.target.value;lessons(v,k)};
+  v.querySelectorAll("[data-id]").forEach(c=>c.onchange=()=>{
+    if(c.checked){S.lessons[c.dataset.id]=true;toast("Lesson completed! 🌸 Well done, Nethmi!")}else delete S.lessons[c.dataset.id];
+    save();lessons(v,k)});
+}
+
+function papers(v){
+  const ks=Object.keys(SUBJECTS),pd=ks.reduce((a,k)=>a+pSub(k),0);
+  v.innerHTML=`<div class="card" style="background:var(--peach)"><h2>📝 Past Papers</h2>
+   Completed <b>${pd}</b> · Remaining <b>${PAPER_MAX-pd}</b> · <b>${Math.round(pd/PAPER_MAX*100)}%</b> of ${PAPER_MAX}
+   <div class="bar"><i style="width:${pd/PAPER_MAX*100}%"></i></div>
+   <div class="tools">${ks.map((k,i)=>`<button data-g="${i}" style="background:${i===sub?"var(--pink)":"#fff"}">${SUBJECTS[k].icon} ${SUBJECTS[k].name} ${pSub(k)}/${YEARS.length*2*REPS}</button>`).join("")}</div></div>
+   <div class="grid" style="margin-top:16px">${(()=>{const k=ks[sub];return YEARS.slice().reverse().map(y=>`<div class="card paper"><h3>${y} – ${SUBJECTS[k].name}</h3>
+    ${[1,2].map(p=>{const n=pGet(k,y,p);return`<div class="row"><span class="l">Part ${p}</span>
+     ${[...Array(REPS).keys()].map(i=>`<button class="dot ${i<n?"on":""}" data-k="${k}" data-y="${y}" data-p="${p}" data-i="${i}" aria-label="Completion ${i+1}"></button>`).join("")}
+     <span class="cnt">${n}/${REPS}</span><button class="undo" data-u="${pKey(k,y,p)}" ${n?"":"disabled"}>↩ Undo</button>
+     ${n===REPS?`<span class="badge">Completed 5/5! 🌸</span>`:""}</div>`}).join("")}</div>`).join("")})()}</div>`;
+  v.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{sub=+b.dataset.g;render()});
+  v.querySelectorAll(".dot").forEach(b=>b.onclick=()=>{
+    const key=pKey(b.dataset.k,b.dataset.y,b.dataset.p),i=+b.dataset.i,n=S.papers[key]||0;
+    // Click next circle to add a completion; click the last filled circle to undo it
+    const nn=(i===n)?n+1:(i===n-1?n-1:null);
+    if(nn===null){toast("Tick the circles in order 🌼");return}
+    S.papers[key]=nn;if(nn===REPS)toast("Completed 5/5! 🌸");save();papers(v)});
+  v.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{const k=b.dataset.u;S.papers[k]=Math.max(0,(S.papers[k]||0)-1);save();papers(v)});
+}
+
+/* ============================================================
+   6. AUTH
+   ============================================================ */
+const MSG={"auth/invalid-credential":"Wrong email or password.","auth/email-already-in-use":"That email is already registered. Try logging in.","auth/weak-password":"Password needs at least 6 characters.","auth/invalid-email":"Please enter a valid email.","auth/network-request-failed":"No internet connection."};
+const go=async fn=>{$("aerr").textContent="";try{await fn(auth,$("em").value.trim(),$("pw").value)}catch(e){$("aerr").textContent=MSG[e.code]||"Something went wrong: "+e.code}};
+$("login").onclick=()=>go(signInWithEmailAndPassword);
+$("reg").onclick=()=>go(createUserWithEmailAndPassword);
+$("out").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,async u=>{
+  user=u;$("load").classList.remove("hidden");$("auth").classList.add("hidden");$("app").classList.add("hidden");
+  if(u){await loadData();$("app").classList.remove("hidden");render()}else{S={lessons:{},papers:{}};$("auth").classList.remove("hidden")}
+  $("load").classList.add("hidden");
+});
+</script>
+</body>
+</html>
