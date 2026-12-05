@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nethmi's A/L 2027 Study Garden 🌷</title>
+<title>Thilesha's Study Plan 🌷</title>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Noto+Sans+Sinhala:wght@400;600&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
@@ -45,9 +45,15 @@ main{max-width:1100px;margin:auto;padding:6px 14px 60px}
 .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
 .row span.l{width:56px;font-weight:700}
 .dot{width:38px;height:38px;border-radius:50%;border:3px solid var(--lav);background:#fff;padding:0;min-height:0}
-.dot.on{background:var(--done);border-color:var(--done)}
+.dot.on{border-color:#fff}.dot.c0{background:#ffb3d1}.dot.c1{background:#c9b6f5}.dot.c2{background:#a8d8f8}.dot.c3{background:#a6e8c5}.dot.c4{background:#ffd2b0}
 .cnt{font-weight:700;min-width:36px}
 .undo{padding:6px 12px;min-height:36px;background:var(--peach)}
+.lw{margin:8px 0}.lw .lesson{margin:0}
+.recs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 14px 4px 56px}
+.rb{width:40px;height:40px;padding:0;background:var(--blue);font-size:1.3rem}
+.rv{width:40px;height:40px;padding:0;background:#fff;border:3px solid var(--blue)}
+.rv.on{background:var(--lav);border-color:var(--lav)}
+.rc{font-size:.85rem;font-weight:700;opacity:.8}
 .badge{background:var(--pink);padding:4px 12px;border-radius:99px;font-size:.85rem;font-weight:700}
 .auth{max-width:380px;margin:12vh auto;text-align:center}
 .auth input{display:block;width:100%;margin:10px 0}
@@ -62,7 +68,7 @@ main{max-width:1100px;margin:auto;padding:6px 14px 60px}
 
 <!-- LOGIN -->
 <div id="auth" class="auth card hidden">
-  <h1>🌷 Study Garden</h1><p>Nethmi's A/L 2027 journey</p>
+  <h1>🌷 Thilesha's Study Plan</h1><p>A/L 2027 journey</p>
   <input id="em" type="email" placeholder="Email" autocomplete="email">
   <input id="pw" type="password" placeholder="Password (min 6 characters)" autocomplete="current-password">
   <button id="login">Log in</button> <button id="reg" style="background:var(--pink)">Register</button>
@@ -72,7 +78,7 @@ main{max-width:1100px;margin:auto;padding:6px 14px 60px}
 
 <!-- APP -->
 <div id="app" class="hidden">
-  <header><h1>🌷 Nethmi's Study Garden</h1><div><span id="sync" class="pill">☁️ Synced</span> <button id="out">Log out</button></div></header>
+  <header><h1>🌷 Thilesha's Study Plan</h1><div><span id="sync" class="pill">☁️ Synced</span> <button id="out">Log out</button></div></header>
   <nav id="nav"></nav>
   <main id="view"></main>
 </div>
@@ -134,7 +140,7 @@ const SUBJECTS = {
   {n:"Maths",items:[["වර්ගඵලය හා පරිමාව","Area and Volume"],["ත්‍රිකෝණමිතිය","Trigonometry"],["පයිතගරස් සම්බන්ධය","Pythagoras' Relationship"],["බණ්ඩාංක ජ්‍යාමිතිය","Coordinate Geometry"],["සංඛ්‍යානය","Statistics"]]}]}
 };
 const YEARS=[2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026], REPS=5, EXAM=new Date("2027-08-01T00:00:00+05:30");
-const MSGS=["Little progress every day adds up. 🌸","Your future is created by what you do today. ⭐","Keep going, Nethmi! 💗","One step closer to your dream! 🌷"];
+const MSGS=["Little progress every day adds up. 🌸","Your future is created by what you do today. ⭐","Keep going, Thilesha! 💗","One step closer to your dream! 🌷"];
 // Lesson id = subject + group index + item index (internal only, never displayed)
 const lid=(k,g,i)=>`${k}${g}_${i}`;
 const lessonsOf=k=>SUBJECTS[k].groups.flatMap((g,gi)=>g.items.map((_,i)=>lid(k,gi,i)));
@@ -143,7 +149,7 @@ const PAPER_MAX=Object.keys(SUBJECTS).length*YEARS.length*2*REPS; // 330
 /* ============================================================
    3. STATE + FIREBASE SYNC
    ============================================================ */
-let user=null, S={lessons:{},papers:{}}, tab="dash", sub=0, q="", flt="all", charts={}, saveT;
+let user=null, S={lessons:{},papers:{},rec:{}}, tab="dash", sub=0, q="", flt="all", charts={}, saveT;
 const $=id=>document.getElementById(id);
 const setSync=(t,c="")=>{$("sync").textContent=t;$("sync").className="pill "+c};
 const toast=t=>{const e=$("toast");e.textContent=t;e.classList.remove("hidden");e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add("hidden"),2200)};
@@ -157,7 +163,7 @@ function save(){
   },500);
 }
 async function loadData(){
-  try{const s=await getDoc(ref());if(s.exists()){S={lessons:s.data().lessons||{},papers:s.data().papers||{}}}setSync("☁️ Synced","")}
+  try{const s=await getDoc(ref());if(s.exists()){S={lessons:s.data().lessons||{},papers:s.data().papers||{},rec:s.data().rec||{}}}setSync("☁️ Synced","")}
   catch(e){setSync("⚠️ Load failed","err");toast("Couldn't load your progress. Please refresh.")}
 }
 
@@ -167,6 +173,14 @@ async function loadData(){
 const subjStat=k=>{const ids=lessonsOf(k),d=ids.filter(i=>S.lessons[i]).length;return{t:ids.length,d,p:Math.round(d/ids.length*100)}};
 const groupStat=(k,g)=>{const n=SUBJECTS[k].groups[g].items.length,d=[...Array(n).keys()].filter(i=>S.lessons[lid(k,g,i)]).length;return{t:n,d,p:Math.round(d/n*100)}};
 const pKey=(k,y,p)=>`${k}_${y}_${p}`, pGet=(k,y,p)=>S.papers[pKey(k,y,p)]||0;
+// SFT recordings: S.rec[lessonId] = {n: number of recordings, w: [watched true/false per recording]}
+const recOf=id=>S.rec[id]||{n:0,w:[]};
+const REC=["a","b","s"]; // subjects that have recordings: Agri Science, BST, SFT
+const recStat=(ks=REC)=>{let n=0,w=0;[].concat(ks).flatMap(lessonsOf).forEach(id=>{const r=recOf(id);n+=r.n;w+=r.w.slice(0,r.n).filter(Boolean).length});return{n,w}};
+const recHtml=id=>{const r=recOf(id),w=r.w.slice(0,r.n).filter(Boolean).length;
+  return`<div class="recs"><span>🎥 Recordings</span><button class="rb" data-rm="${id}" aria-label="Remove a recording">−</button><b>${r.n}</b><button class="rb" data-ra="${id}" aria-label="Add a recording">＋</button>
+  ${[...Array(r.n).keys()].map(i=>`<button class="rv ${r.w[i]?"on":""}" data-rw="${id}" data-i="${i}" aria-label="Recording ${i+1} watched">${r.w[i]?"✓":i+1}</button>`).join("")}
+  <span class="rc">${r.n?`${w}/${r.n} watched`:"Add the number of recordings"}</span></div>`};
 const pSub=k=>YEARS.reduce((a,y)=>a+pGet(k,y,1)+pGet(k,y,2),0);
 
 /* ============================================================
@@ -194,14 +208,19 @@ function dash(v){
      Total ${T} · Completed ${D} · Remaining ${T-D}</div>
     <div class="card" style="background:var(--peach)"><h3>📝 Past papers</h3><div class="big">${pp}%</div><div class="bar"><i style="width:${pp}%"></i></div>
      ${pd} / ${PAPER_MAX} part-completions<br>${ks.map(k=>`${SUBJECTS[k].icon} ${pSub(k)}/${YEARS.length*2*REPS}`).join(" · ")}</div>
+    <div class="card" style="background:var(--lav)"><h3>🎥 Recordings</h3><div class="big">${recStat().n?Math.round(recStat().w/recStat().n*100):0}%</div><div class="bar"><i style="width:${recStat().n?recStat().w/recStat().n*100:0}%"></i></div>
+     Watched ${recStat().w} / ${recStat().n} recordings<br>🌱 Agri ${recStat("a").w}/${recStat("a").n} · 🧬 BST ${recStat("b").w}/${recStat("b").n} · 🔬 SFT ${recStat("s").w}/${recStat("s").n}</div>
    </div>
    <p style="text-align:center;margin-top:24px"><button id="reset" style="background:#ffd6d6">Reset all progress</button></p>`;
   const center={id:"c",afterDraw(c){const{ctx,chartArea:a}=c;ctx.save();ctx.font="700 26px Baloo 2";ctx.fillStyle="#5a4a6b";ctx.textAlign="center";ctx.textBaseline="middle";
     ctx.fillText(c.config.options.pct+"%",(a.left+a.right)/2,(a.top+a.bottom)/2);ctx.restore()}};
-  const cols=["#ffb3d1","#b9a2f0","#8fdcb0"];
-  ks.forEach((k,i)=>charts[k]=new Chart($("ch"+k),{type:"doughnut",data:{datasets:[{data:[st[i].d,st[i].t-st[i].d],backgroundColor:[cols[i],"#f1e9f8"],borderWidth:0}]},
-    options:{pct:st[i].p,cutout:"70%",plugins:{legend:{display:false},tooltip:{enabled:false}}},plugins:[center]}));
-  $("reset").onclick=()=>{if(confirm("Reset ALL lessons and past-paper progress? This cannot be undone.")){S={lessons:{},papers:{}};save();render();toast("Progress reset 🌱")}};
+  // One slice per lesson: a completed lesson shows its own pastel colour, an unfinished one stays pale grey
+  const PAL=["#ffb3d1","#c9b6f5","#a8d8f8","#a6e8c5","#ffd2b0","#ffc2e0","#d8c8ff","#b8e4ff","#c4f0d6","#ffe0b8"];
+  ks.forEach((k,i)=>{const ids=lessonsOf(k);
+    charts[k]=new Chart($("ch"+k),{type:"doughnut",data:{datasets:[{data:ids.map(()=>1),
+      backgroundColor:ids.map((id,j)=>S.lessons[id]?PAL[j%PAL.length]:"#f1e9f8"),borderColor:"#fff",borderWidth:2,hoverOffset:0}]},
+      options:{pct:st[i].p,cutout:"70%",plugins:{legend:{display:false},tooltip:{enabled:false}}},plugins:[center]})});
+  $("reset").onclick=()=>{if(confirm("Reset ALL lessons and past-paper progress? This cannot be undone.")){S={lessons:{},papers:{},rec:{}};save();render();toast("Progress reset 🌱")}};
   tick();
 }
 function tick(){const e=$("cd-d");if(!e)return;let ms=Math.max(0,EXAM-new Date());
@@ -214,19 +233,24 @@ function lessons(v,k){
   const shown=gs[g].items.map((it,i)=>({it,i,id:lid(k,g,i)})).filter(o=>{
     const t=(o.it[0]+" "+o.it[1]).toLowerCase();return(!q||t.includes(q.toLowerCase()))&&(flt==="all"||(flt==="done")===!!S.lessons[o.id])});
   v.innerHTML=`<div class="card"><h2>${S0.icon} ${S0.name}</h2>
-   <div class="bar"><i style="width:${stat.p}%"></i></div><b>${stat.p}%</b> · ${stat.d} of ${stat.t} lessons done
+   <div class="bar"><i style="width:${stat.p}%"></i></div><b>${stat.p}%</b> · ${stat.d} of ${stat.t} lessons done${REC.includes(k)?`<br>🎥 Recordings watched: <b>${recStat(k).w}</b> / ${recStat(k).n}`:""}
    ${multi?`<div class="tools">${gs.map((x,i)=>`<button data-g="${i}" style="background:${i===g?"var(--pink)":"#fff"}">${x.n} ${groupStat(k,i).p}%</button>`).join("")}</div>
     <p><b>${gs[g].n}</b>: ${gst.d}/${gst.t} lessons · ${gst.p}%</p>`:""}
    <div class="tools"><input id="q" placeholder="🔍 Search lessons…" value="${q.replace(/"/g,"&quot;")}">
     <select id="f"><option value="all">All lessons</option><option value="done">Completed</option><option value="todo">Incomplete</option></select></div>
-   <div id="ls">${shown.map(o=>`<label class="lesson ${S.lessons[o.id]?"done":""}"><input type="checkbox" data-id="${o.id}" ${S.lessons[o.id]?"checked":""}>
-     <div><div class="si">${o.it[0]}</div><div class="en">${o.it[1]}</div></div><span class="ok">${S.lessons[o.id]?"🌸":""}</span></label>`).join("")||"<p>No lessons found 🌼</p>"}</div></div>`;
+   <div id="ls">${shown.map(o=>`<div class="lw"><label class="lesson ${S.lessons[o.id]?"done":""}"><input type="checkbox" data-id="${o.id}" ${S.lessons[o.id]?"checked":""}>
+     <div><div class="si">${o.it[0]}</div><div class="en">${o.it[1]}</div></div><span class="ok">${S.lessons[o.id]?"🌸":""}</span></label>${REC.includes(k)?recHtml(o.id):""}</div>`).join("")||"<p>No lessons found 🌼</p>"}</div></div>`;
   $("f").value=flt;
   v.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{sub=+b.dataset.g;q="";flt="all";render()});
   $("q").oninput=e=>{q=e.target.value;const p=e.target.selectionStart;lessons(v,k);$("q").focus();$("q").setSelectionRange(p,p)};
   $("f").onchange=e=>{flt=e.target.value;lessons(v,k)};
+  const rset=(id,fn)=>{const r=recOf(id),o={n:r.n,w:[...Array(r.n).keys()].map(i=>!!r.w[i])};fn(o);
+    o.w=o.w.slice(0,o.n);while(o.w.length<o.n)o.w.push(false);S.rec[id]=o;save();lessons(v,k)};
+  v.querySelectorAll("[data-ra]").forEach(b=>b.onclick=()=>rset(b.dataset.ra,o=>{if(o.n<30)o.n++}));
+  v.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>rset(b.dataset.rm,o=>{o.n=Math.max(0,o.n-1)}));
+  v.querySelectorAll("[data-rw]").forEach(b=>b.onclick=()=>rset(b.dataset.rw,o=>{const i=+b.dataset.i;o.w[i]=!o.w[i];if(o.w[i])toast("Recording watched! 🎥")}));
   v.querySelectorAll("[data-id]").forEach(c=>c.onchange=()=>{
-    if(c.checked){S.lessons[c.dataset.id]=true;toast("Lesson completed! 🌸 Well done, Nethmi!")}else delete S.lessons[c.dataset.id];
+    if(c.checked){S.lessons[c.dataset.id]=true;toast("Lesson completed! 🌸 Well done, Thilesha!")}else delete S.lessons[c.dataset.id];
     save();lessons(v,k)});
 }
 
@@ -238,7 +262,7 @@ function papers(v){
    <div class="tools">${ks.map((k,i)=>`<button data-g="${i}" style="background:${i===sub?"var(--pink)":"#fff"}">${SUBJECTS[k].icon} ${SUBJECTS[k].name} ${pSub(k)}/${YEARS.length*2*REPS}</button>`).join("")}</div></div>
    <div class="grid" style="margin-top:16px">${(()=>{const k=ks[sub];return YEARS.slice().reverse().map(y=>`<div class="card paper"><h3>${y} – ${SUBJECTS[k].name}</h3>
     ${[1,2].map(p=>{const n=pGet(k,y,p);return`<div class="row"><span class="l">Part ${p}</span>
-     ${[...Array(REPS).keys()].map(i=>`<button class="dot ${i<n?"on":""}" data-k="${k}" data-y="${y}" data-p="${p}" data-i="${i}" aria-label="Completion ${i+1}"></button>`).join("")}
+     ${[...Array(REPS).keys()].map(i=>`<button class="dot ${i<n?"on c"+i:""}" data-k="${k}" data-y="${y}" data-p="${p}" data-i="${i}" aria-label="Completion ${i+1}"></button>`).join("")}
      <span class="cnt">${n}/${REPS}</span><button class="undo" data-u="${pKey(k,y,p)}" ${n?"":"disabled"}>↩ Undo</button>
      ${n===REPS?`<span class="badge">Completed 5/5! 🌸</span>`:""}</div>`}).join("")}</div>`).join("")})()}</div>`;
   v.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{sub=+b.dataset.g;render()});
@@ -261,7 +285,7 @@ $("reg").onclick=()=>go(createUserWithEmailAndPassword);
 $("out").onclick=()=>signOut(auth);
 onAuthStateChanged(auth,async u=>{
   user=u;$("load").classList.remove("hidden");$("auth").classList.add("hidden");$("app").classList.add("hidden");
-  if(u){await loadData();$("app").classList.remove("hidden");render()}else{S={lessons:{},papers:{}};$("auth").classList.remove("hidden")}
+  if(u){await loadData();$("app").classList.remove("hidden");render()}else{S={lessons:{},papers:{},rec:{}};$("auth").classList.remove("hidden")}
   $("load").classList.add("hidden");
 });
 </script>
