@@ -54,6 +54,18 @@ main{max-width:1100px;margin:auto;padding:6px 14px 60px}
 .rv{width:40px;height:40px;padding:0;background:#fff;border:3px solid var(--blue)}
 .rv.on{background:var(--lav);border-color:var(--lav)}
 .rc{font-size:.85rem;font-weight:700;opacity:.8}
+.ttg{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;align-items:center}
+.ttg b{text-align:center;font-family:'Baloo 2';font-size:1.1rem}
+.ti,.tx,.note textarea{font:inherit;border:0;border-radius:18px;padding:14px;color:var(--ink);width:100%;min-width:0}
+.ti{font-weight:700;min-height:56px;text-align:center}
+.ti:focus,.tx:focus,.note textarea:focus{outline:3px solid #fff;box-shadow:0 0 0 5px var(--accent)}
+.td{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--cream);border-left:10px solid;border-radius:20px;padding:10px 14px;margin:10px 0}
+.td input[type=checkbox]{width:28px;height:28px;accent-color:#5cc98c;flex:none}
+.td .tx{flex:1;min-width:160px;background:#fff}
+.td.done .tx{text-decoration:line-through;opacity:.6}
+.dt{display:flex;align-items:center;gap:6px;font-size:.85rem;font-weight:700}
+.dt input{font:inherit;border:2px solid var(--lav);border-radius:99px;padding:8px 12px;color:var(--ink);background:#fff}
+.note{display:flex;gap:8px;align-items:flex-start}.note textarea{background:#fffa;resize:vertical}
 .badge{background:var(--pink);padding:4px 12px;border-radius:99px;font-size:.85rem;font-weight:700}
 .auth{max-width:380px;margin:12vh auto;text-align:center}
 .auth input{display:block;width:100%;margin:10px 0}
@@ -117,7 +129,7 @@ const SUBJECTS = {
   ["ශ්‍රී ලංකාවේ කෘෂි සංවර්ධනය","Agricultural Development in Sri Lanka"],
   ["බෝග වගාවට දේශගුණයේ බලපෑම","Effect of Climate on Crop Cultivation"],
   ["බෝග වගාවට පාංශු පරිසරයේ බලපෑම","Effect of the Soil Environment on Crop Cultivation"],
-  ["ශාක පෝෂණය","Plant Nutrition"],["බීම සැකසීම","Preparation of Beverages"],
+  ["ශාක පෝෂණය","Plant Nutrition"],["බිම් සැකසීම","Land Preparation"],
   ["ජල සම්පාදනය සහ ජල වහනය","Irrigation and Drainage"],["ශාක ප්‍රචාරණය","Plant Propagation"],
   ["ශාක අභිජනනය","Plant Breeding"],["බෝග වගාවේ දී පරිසර තත්ත්ව පාලනය","Environmental Control in Crop Cultivation"],
   ["ශාක කායික විද්‍යාව","Plant Physiology"],["පළිබෝධ කළමනාකරණය","Pest Management"],
@@ -149,7 +161,7 @@ const PAPER_MAX=Object.keys(SUBJECTS).length*YEARS.length*2*REPS; // 330
 /* ============================================================
    3. STATE + FIREBASE SYNC
    ============================================================ */
-let user=null, S={lessons:{},papers:{},rec:{}}, tab="dash", sub=0, q="", flt="all", charts={}, saveT;
+let user=null, S={lessons:{},papers:{},rec:{},tt:[],todo:[],notes:[]}, tab="dash", sub=0, q="", flt="all", charts={}, saveT;
 const $=id=>document.getElementById(id);
 const setSync=(t,c="")=>{$("sync").textContent=t;$("sync").className="pill "+c};
 const toast=t=>{const e=$("toast");e.textContent=t;e.classList.remove("hidden");e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add("hidden"),2200)};
@@ -163,7 +175,7 @@ function save(){
   },500);
 }
 async function loadData(){
-  try{const s=await getDoc(ref());if(s.exists()){S={lessons:s.data().lessons||{},papers:s.data().papers||{},rec:s.data().rec||{}}}setSync("☁️ Synced","")}
+  try{const s=await getDoc(ref());if(s.exists()){S={lessons:s.data().lessons||{},papers:s.data().papers||{},rec:s.data().rec||{},tt:s.data().tt||[],todo:s.data().todo||[],notes:s.data().notes||[]}}setSync("☁️ Synced","")}
   catch(e){setSync("⚠️ Load failed","err");toast("Couldn't load your progress. Please refresh.")}
 }
 
@@ -186,13 +198,13 @@ const pSub=k=>YEARS.reduce((a,y)=>a+pGet(k,y,1)+pGet(k,y,2),0);
 /* ============================================================
    5. VIEWS
    ============================================================ */
-const TABS=[["dash","🏡 Dashboard"],["a","🌱 Agri Science"],["b","🧬 BST"],["s","🔬 SFT"],["pp","📝 Past Papers"]];
+const TABS=[["dash","🏡 Dashboard"],["a","🌱 Agri Science"],["b","🧬 BST"],["s","🔬 SFT"],["pp","📝 Past Papers"],["tt","🗓️ Time Table"],["todo","✅ To Do List"],["note","📒 Special Notes"]];
 function drawNav(){$("nav").innerHTML=TABS.map(([k,l])=>`<button class="${k===tab?"on":""}" data-t="${k}">${l}</button>`).join("");
   $("nav").querySelectorAll("button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;sub=0;q="";flt="all";render()})}
 
 function render(){drawNav();Object.values(charts).forEach(c=>c.destroy());charts={};
   const v=$("view");
-  if(tab==="dash")dash(v);else if(tab==="pp")papers(v);else lessons(v,tab);}
+  if(tab==="dash")dash(v);else if(tab==="pp")papers(v);else if(tab==="tt")timetable(v);else if(tab==="todo")todo(v);else if(tab==="note")notes(v);else lessons(v,tab);}
 
 function dash(v){
   const ks=Object.keys(SUBJECTS),st=ks.map(subjStat),T=st.reduce((a,x)=>a+x.t,0),D=st.reduce((a,x)=>a+x.d,0);
@@ -220,7 +232,7 @@ function dash(v){
     charts[k]=new Chart($("ch"+k),{type:"doughnut",data:{datasets:[{data:ids.map(()=>1),
       backgroundColor:ids.map((id,j)=>S.lessons[id]?PAL[j%PAL.length]:"#f1e9f8"),borderColor:"#fff",borderWidth:2,hoverOffset:0}]},
       options:{pct:st[i].p,cutout:"70%",plugins:{legend:{display:false},tooltip:{enabled:false}}},plugins:[center]})});
-  $("reset").onclick=()=>{if(confirm("Reset ALL lessons and past-paper progress? This cannot be undone.")){S={lessons:{},papers:{},rec:{}};save();render();toast("Progress reset 🌱")}};
+  $("reset").onclick=()=>{if(confirm("Reset ALL lessons and past-paper progress? This cannot be undone.")){S={lessons:{},papers:{},rec:{},tt:S.tt,todo:S.todo,notes:S.notes};save();render();toast("Progress reset 🌱")}};
   tick();
 }
 function tick(){const e=$("cd-d");if(!e)return;let ms=Math.max(0,EXAM-new Date());
@@ -275,6 +287,48 @@ function papers(v){
   v.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{const k=b.dataset.u;S.papers[k]=Math.max(0,(S.papers[k]||0)-1);save();papers(v)});
 }
 
+/* ---------- Time table, To-do list, Special notes (all editable, saved to Firebase) ---------- */
+const esc=t=>String(t==null?"":t).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+const PC=["var(--pink)","var(--lav)","var(--blue)","var(--mint)","var(--peach)"], MAXTODO=20;
+
+function timetable(v){ // 5 rows x 2 columns: time | activity
+  const rows=[...Array(5).keys()].map(i=>S.tt[i]||{t:"",a:""});
+  v.innerHTML=`<div class="card"><h2>🗓️ My Time Table</h2><p>Tap any box to change it ✏️</p>
+   <div class="ttg"><b>⏰ Time</b><b>🌸 What I'll do</b>${rows.map((r,i)=>
+    `<input class="ti" style="background:${PC[i]}" data-tt="${i}" data-f="t" placeholder="7.00 a.m - 9.00 a.m" value="${esc(r.t)}">
+     <input class="ti" style="background:${PC[i]}" data-tt="${i}" data-f="a" placeholder="Subject / activity ✨" value="${esc(r.a)}">`).join("")}</div></div>`;
+  v.querySelectorAll("[data-tt]").forEach(e=>e.oninput=()=>{
+    S.tt=[...Array(5).keys()].map(j=>S.tt[j]||{t:"",a:""});S.tt[+e.dataset.tt][e.dataset.f]=e.value;save()});
+}
+
+function todo(v){ // max 20 points, each with a target date
+  const L=S.todo,today=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10),full=L.length>=MAXTODO;
+  v.innerHTML=`<div class="card"><h2>✅ To Do List</h2><p>${L.filter(x=>x.x).length} done · ${L.length}/${MAXTODO} points 🌷</p>
+   ${L.map((x,i)=>`<div class="td ${x.x?"done":""}" style="border-left-color:${PC[i%5]}"><input type="checkbox" data-x="${i}" ${x.x?"checked":""}>
+     <input class="tx" data-t="${i}" placeholder="Write your point here… 💭" value="${esc(x.t)}">
+     <label class="dt">🎯 Target<input type="date" data-d="${i}" value="${esc(x.d)}"></label>
+     ${x.d&&x.d<today&&!x.x?`<span class="badge">⏰ overdue</span>`:""}
+     <button class="undo" data-del="${i}" aria-label="Delete point">🗑️</button></div>`).join("")||"<p>Your list is empty. Add your first point! 🌸</p>"}
+   <button id="add" ${full?"disabled":""}>＋ Add point</button>${full?' <span class="rc">Maximum of 20 points reached 🌼</span>':""}</div>`;
+  $("add").onclick=()=>{if(!full){L.push({t:"",d:"",x:false});save();todo(v)}};
+  v.querySelectorAll("[data-t]").forEach(e=>e.oninput=()=>{L[+e.dataset.t].t=e.value;save()});
+  v.querySelectorAll("[data-d]").forEach(e=>e.onchange=()=>{L[+e.dataset.d].d=e.value;save();todo(v)});
+  v.querySelectorAll("[data-x]").forEach(e=>e.onchange=()=>{L[+e.dataset.x].x=e.checked;if(e.checked)toast("Yay, done! 🎉");save();todo(v)});
+  v.querySelectorAll("[data-del]").forEach(e=>e.onclick=()=>{L.splice(+e.dataset.del,1);save();todo(v)});
+}
+
+function notes(v){ // point-wise special notes
+  const N=S.notes;
+  v.innerHTML=`<div class="card"><h2>📒 Special Notes</h2><p>Important points to remember ⭐</p>
+   <div class="grid">${N.map((n,i)=>`<div class="card note" style="background:${PC[i%5]}"><span>📌</span>
+     <textarea data-n="${i}" rows="3" placeholder="Write a special point… ✨">${esc(n)}</textarea>
+     <button class="undo" data-del="${i}" aria-label="Delete note">🗑️</button></div>`).join("")}</div>
+   ${N.length?"":"<p>No notes yet. Add your first special point! 🌸</p>"}<button id="add" style="margin-top:12px">＋ Add point</button></div>`;
+  $("add").onclick=()=>{N.push("");save();notes(v)};
+  v.querySelectorAll("[data-n]").forEach(e=>e.oninput=()=>{N[+e.dataset.n]=e.value;save()});
+  v.querySelectorAll("[data-del]").forEach(e=>e.onclick=()=>{N.splice(+e.dataset.del,1);save();notes(v)});
+}
+
 /* ============================================================
    6. AUTH
    ============================================================ */
@@ -285,7 +339,7 @@ $("reg").onclick=()=>go(createUserWithEmailAndPassword);
 $("out").onclick=()=>signOut(auth);
 onAuthStateChanged(auth,async u=>{
   user=u;$("load").classList.remove("hidden");$("auth").classList.add("hidden");$("app").classList.add("hidden");
-  if(u){await loadData();$("app").classList.remove("hidden");render()}else{S={lessons:{},papers:{},rec:{}};$("auth").classList.remove("hidden")}
+  if(u){await loadData();$("app").classList.remove("hidden");render()}else{S={lessons:{},papers:{},rec:{},tt:[],todo:[],notes:[]};$("auth").classList.remove("hidden")}
   $("load").classList.add("hidden");
 });
 </script>
