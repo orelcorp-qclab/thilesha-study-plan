@@ -161,7 +161,7 @@ const PAPER_MAX=Object.keys(SUBJECTS).length*YEARS.length*2*REPS; // 330
 /* ============================================================
    3. STATE + FIREBASE SYNC
    ============================================================ */
-let user=null, S={lessons:{},papers:{},rec:{},tt:[],todo:[],notes:[]}, tab="dash", sub=0, q="", flt="all", charts={}, saveT;
+let user=null, S={lessons:{},papers:{},rec:{},tt:[],todo:[],notes:[],marks:[]}, tab="dash", sub=0, q="", flt="all", charts={}, saveT;
 const $=id=>document.getElementById(id);
 const setSync=(t,c="")=>{$("sync").textContent=t;$("sync").className="pill "+c};
 const toast=t=>{const e=$("toast");e.textContent=t;e.classList.remove("hidden");e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add("hidden"),2200)};
@@ -175,7 +175,7 @@ function save(){
   },500);
 }
 async function loadData(){
-  try{const s=await getDoc(ref());if(s.exists()){S={lessons:s.data().lessons||{},papers:s.data().papers||{},rec:s.data().rec||{},tt:s.data().tt||[],todo:s.data().todo||[],notes:s.data().notes||[]}}setSync("☁️ Synced","")}
+  try{const s=await getDoc(ref());if(s.exists()){S={lessons:s.data().lessons||{},papers:s.data().papers||{},rec:s.data().rec||{},tt:s.data().tt||[],todo:s.data().todo||[],notes:s.data().notes||[],marks:s.data().marks||[]}}setSync("☁️ Synced","")}
   catch(e){setSync("⚠️ Load failed","err");toast("Couldn't load your progress. Please refresh.")}
 }
 
@@ -198,13 +198,13 @@ const pSub=k=>YEARS.reduce((a,y)=>a+pGet(k,y,1)+pGet(k,y,2),0);
 /* ============================================================
    5. VIEWS
    ============================================================ */
-const TABS=[["dash","🏡 Dashboard"],["a","🌱 Agri Science"],["b","🧬 BST"],["s","🔬 SFT"],["pp","📝 Past Papers"],["tt","🗓️ Time Table"],["todo","✅ To Do List"],["note","📒 Special Notes"]];
+const TABS=[["dash","🏡 Dashboard"],["a","🌱 Agri Science"],["b","🧬 BST"],["s","🔬 SFT"],["pp","📝 Past Papers"],["tt","🗓️ Time Table"],["todo","✅ To Do List"],["note","📒 Special Notes"],["mk","📊 Marks"]];
 function drawNav(){$("nav").innerHTML=TABS.map(([k,l])=>`<button class="${k===tab?"on":""}" data-t="${k}">${l}</button>`).join("");
   $("nav").querySelectorAll("button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;sub=0;q="";flt="all";render()})}
 
 function render(){drawNav();Object.values(charts).forEach(c=>c.destroy());charts={};
   const v=$("view");
-  if(tab==="dash")dash(v);else if(tab==="pp")papers(v);else if(tab==="tt")timetable(v);else if(tab==="todo")todo(v);else if(tab==="note")notes(v);else lessons(v,tab);}
+  if(tab==="dash")dash(v);else if(tab==="pp")papers(v);else if(tab==="tt")timetable(v);else if(tab==="todo")todo(v);else if(tab==="note")notes(v);else if(tab==="mk")marksView(v);else lessons(v,tab);}
 
 function dash(v){
   const ks=Object.keys(SUBJECTS),st=ks.map(subjStat),T=st.reduce((a,x)=>a+x.t,0),D=st.reduce((a,x)=>a+x.d,0);
@@ -232,7 +232,7 @@ function dash(v){
     charts[k]=new Chart($("ch"+k),{type:"doughnut",data:{datasets:[{data:ids.map(()=>1),
       backgroundColor:ids.map((id,j)=>S.lessons[id]?PAL[j%PAL.length]:"#f1e9f8"),borderColor:"#fff",borderWidth:2,hoverOffset:0}]},
       options:{pct:st[i].p,cutout:"70%",plugins:{legend:{display:false},tooltip:{enabled:false}}},plugins:[center]})});
-  $("reset").onclick=()=>{if(confirm("Reset ALL lessons and past-paper progress? This cannot be undone.")){S={lessons:{},papers:{},rec:{},tt:S.tt,todo:S.todo,notes:S.notes};save();render();toast("Progress reset 🌱")}};
+  $("reset").onclick=()=>{if(confirm("Reset ALL lessons and past-paper progress? This cannot be undone.")){S={lessons:{},papers:{},rec:{},tt:S.tt,todo:S.todo,notes:S.notes,marks:S.marks};save();render();toast("Progress reset 🌱")}};
   tick();
 }
 function tick(){const e=$("cd-d");if(!e)return;let ms=Math.max(0,EXAM-new Date());
@@ -329,6 +329,36 @@ function notes(v){ // point-wise special notes
   v.querySelectorAll("[data-del]").forEach(e=>e.onclick=()=>{N.splice(+e.dataset.del,1);save();notes(v)});
 }
 
+/* ---------- Past-paper marks + progress graph ---------- */
+// S.marks = [{s: subject key, y: year, p: part 1|2, m: marks out of 100, d: date}]
+let mkS=0, mkP=1;
+function marksView(v){
+  if(charts.m){charts.m.destroy();delete charts.m}
+  const ks=Object.keys(SUBJECTS),k=ks[mkS],today=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+  const E=S.marks.map((e,i)=>({...e,i})).filter(e=>e.s===k&&e.p===mkP).sort((a,b)=>a.d.localeCompare(b.d)||a.i-b.i);
+  const ms=E.map(e=>e.m),avg=ms.length?Math.round(ms.reduce((a,b)=>a+b,0)/ms.length*10)/10:0;
+  v.innerHTML=`<div class="card"><h2>📊 Past Paper Marks</h2>
+   <div class="tools">${ks.map((x,i)=>`<button data-s="${i}" style="background:${i===mkS?"var(--pink)":"#fff"}">${SUBJECTS[x].icon} ${SUBJECTS[x].name}</button>`).join("")}</div>
+   <div class="tools">${[1,2].map(p=>`<button data-p="${p}" style="background:${p===mkP?"var(--lav)":"#fff"}">Part ${p}</button>`).join("")}</div>
+   <div class="tools"><select id="my">${YEARS.slice().reverse().map(y=>`<option>${y}</option>`).join("")}</select>
+    <input id="mm" type="number" min="0" max="100" step="0.5" placeholder="Marks (0-100)"><input id="md" type="date" value="${today}">
+    <button id="madd">＋ Add marks</button></div></div>
+   <div class="card" style="margin-top:16px"><h3>${SUBJECTS[k].icon} ${SUBJECTS[k].name} – Part ${mkP}</h3>
+   ${E.length?`<div class="chartbox" style="max-width:none;height:280px"><canvas id="mc"></canvas></div>
+    <p>Attempts <b>${E.length}</b> · Average <b>${avg}</b> · Best <b>${Math.max(...ms)}</b> · Latest <b>${ms[ms.length-1]}</b> 🌸</p>`:"<p>No marks added yet. Add your first one above! 🌸</p>"}
+   ${E.slice().reverse().map(e=>`<div class="td" style="border-left-color:${PC[e.i%5]}"><b>${e.y}</b><span>${e.d}</span><b style="margin-left:auto">${e.m} / 100</b>
+     <button class="undo" data-del="${e.i}" aria-label="Delete marks">🗑️</button></div>`).join("")}</div>`;
+  if(E.length)charts.m=new Chart($("mc"),{type:"line",data:{labels:E.map(e=>`${e.y} (${e.d})`),datasets:[{label:"Marks",data:ms,borderColor:"#e58bb5",
+    backgroundColor:"#ffd1e366",fill:true,tension:.35,pointBackgroundColor:"#b79ae8",pointRadius:6,pointHoverRadius:8}]},
+    options:{maintainAspectRatio:false,scales:{y:{min:0,max:100}},plugins:{legend:{display:false}}}});
+  v.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{mkS=+b.dataset.s;marksView(v)});
+  v.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{mkP=+b.dataset.p;marksView(v)});
+  $("madd").onclick=()=>{const m=parseFloat($("mm").value);
+    if(!(m>=0&&m<=100)){toast("Please enter marks between 0 and 100 🌼");return}
+    S.marks.push({s:k,y:+$("my").value,p:mkP,m,d:$("md").value||today});save();toast("Marks saved! 🌸");marksView(v)};
+  v.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{S.marks.splice(+b.dataset.del,1);save();marksView(v)});
+}
+
 /* ============================================================
    6. AUTH
    ============================================================ */
@@ -339,7 +369,7 @@ $("reg").onclick=()=>go(createUserWithEmailAndPassword);
 $("out").onclick=()=>signOut(auth);
 onAuthStateChanged(auth,async u=>{
   user=u;$("load").classList.remove("hidden");$("auth").classList.add("hidden");$("app").classList.add("hidden");
-  if(u){await loadData();$("app").classList.remove("hidden");render()}else{S={lessons:{},papers:{},rec:{},tt:[],todo:[],notes:[]};$("auth").classList.remove("hidden")}
+  if(u){await loadData();$("app").classList.remove("hidden");render()}else{S={lessons:{},papers:{},rec:{},tt:[],todo:[],notes:[],marks:[]};$("auth").classList.remove("hidden")}
   $("load").classList.add("hidden");
 });
 </script>
